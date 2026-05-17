@@ -2,16 +2,28 @@
 #include "Delay.h" 
 #include <stdio.h>
 #include "Key.h"
+#include "ADC.h"
+#include "OLED.h"
+uint16_t ADValue;
+float Voltage;
 int main(void)
 {
-	LED_set(GPIO_Pin_0,RCC_APB2Periph_GPIOA,GPIOA);
-	light_init(GPIO_Pin_1,RCC_APB2Periph_GPIOA,GPIOA);
+	OLED_Init();
+	ADC();
+	
+	OLED_ShowString(1, 1, "ADValue:");
+	OLED_ShowString(2, 1, "Voltage:0.00V");
+	
 	while (1)
 	{
-		if(GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_1)==0)
-			GPIO_ResetBits(GPIOA,GPIO_Pin_0);
-			else
-			GPIO_SetBits(GPIOA,GPIO_Pin_0);
+		ADValue = AD_GetValue();
+		Voltage = (float)ADValue / 4095 * 3.3;
+		
+		OLED_ShowNum(1, 9, ADValue, 4);
+		OLED_ShowNum(2, 9, Voltage, 1);
+		OLED_ShowNum(2, 11, (uint16_t)(Voltage * 100) % 100, 2);
+		
+		Delay_ms(100);
 	}
 }
 
