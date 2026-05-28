@@ -7,6 +7,7 @@ extern uint8_t RxArry[4];
 extern uint8_t TxArry[4];
 int main(void)
 {
+	OLED_Init();
 	MyUSART_Init();
 	TxArry[0] = 0x01;
 	TxArry[1] = 0x02;
@@ -22,10 +23,10 @@ int main(void)
 		
 		if (MyGetRxFlag() == 1)
 		{
-			OLED_ShowHexNum(4, 1, RxArry[0], 2);
-			OLED_ShowHexNum(4, 4, RxArry[1], 2);
-			OLED_ShowHexNum(4, 7, RxArry[2], 2);
-			OLED_ShowHexNum(4, 10,RxArry[3], 2);
+		OLED_ShowHexNum(4, 1, RxArry[0], 2);
+		OLED_ShowHexNum(4, 4, RxArry[1], 2);
+		OLED_ShowHexNum(4, 7, RxArry[2], 2);
+		OLED_ShowHexNum(4, 10,RxArry[3], 2);
 		}
 	}
 }
