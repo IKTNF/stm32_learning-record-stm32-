@@ -224,12 +224,22 @@ void OLED_ShowSignedNum(uint8_t Line, uint8_t Column, int32_t Number, uint8_t Le
 void G_ShowString(uint8_t Line, uint8_t Column, char *string)
 {
 	uint8_t i;
+	if(Line>4||Column>16)
+	{
+		OLED_ShowString(1,1,"needs:Line<4,Col");
+		OLED_ShowString(2,1,"umn<16");
+		
+	}
+	else
 	for (i = 0; string[i] != '\0'; i++)
 	{
 		if((Column + i)<=16)
 		OLED_ShowChar(Line, Column + i, string[i]);
+			else if(((Column + i)-16*((Column + i)/16))!=0)
+				OLED_ShowChar((Column + i)/16+Line,(Column + i)-16*((Column + i)/16), string[i]);
 			else
-				OLED_ShowChar((Column + i)/16+1,(Column + i)-16*(i/16), string[i]);
+				OLED_ShowChar((Column + i)/16+Line-1,(Column + i)-16*((Column + i)/17), string[i]);
+			
 	}
 }
 
