@@ -2,8 +2,10 @@
 #include <stdarg.h>
 #include "stm32f10x.h"                  // Device header
 uint8_t Rxflag=0;
-uint8_t RxArry[4];
+uint8_t RxArry[8];
 uint8_t TxArry[4];
+uint8_t c;
+char CRxArry[4];
 void MyUSART_Init(void)
 {
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA,ENABLE);
@@ -81,21 +83,27 @@ void USART1_IRQHandler(void)
 	uint8_t Rxdata;
 	static uint8_t Rxstatus=0;
 	static uint8_t i=0;
+		
 	if(USART_GetFlagStatus(USART1, USART_FLAG_RXNE)==SET)
 	{
 		Rxdata=USART_ReceiveData(USART1);
-	
+	if(i==0)
+		c=Rxdata;
+	switch (c)
+	{
+		case (0xFF):{
 		if(Rxdata==0xFF)
 			{
 				Rxstatus=1;
-				i=0;
+				i++;
+	
 			}
 			
 	else if(Rxstatus==1)
 	{
-		RxArry[i]=Rxdata;
+		RxArry[i-1]=Rxdata;
 		i++;
-		if(i>3)
+		if(i>4)
 			Rxstatus=2;
 	}
 	else if(Rxstatus==2)
@@ -104,8 +112,46 @@ void USART1_IRQHandler(void)
 			{
 				Rxstatus = 0;
 				Rxflag = 1;
+				i=0;
 			}
 	}
 	USART_ClearITPendingBit(USART1, USART_IT_RXNE);
+	break;
 }
+		
+		case '@':{
+		if((char)Rxdata=='@')
+			{
+				Rxstatus=1;
+				for(int b=0;b<sizeof(RxArry)&&((char)RxArry[b]!='\0');b++)
+					{
+						RxArry[b]=' ';
+					}
+				i++;
+			}
+			
+	else if(Rxstatus==1)
+	{
+		if((char)Rxdata=='\r')
+			Rxstatus=2;
+		else
+		RxArry[i-1]=(char)Rxdata;
+		i++;
+	}
+	else if(Rxstatus==2)
+	{
+		if ((char)Rxdata == '\n')
+			{
+				Rxstatus = 0;
+				Rxflag = 1;
+				RxArry[i-1]='\0';
+				i=0;
+			}
+	}
+			USART_ClearITPendingBit(USART1, USART_IT_RXNE);
+	break;
+		}
+	}
+}
+	USART_ClearITPendingBit(USART1, USART_IT_RXNE);
 }
