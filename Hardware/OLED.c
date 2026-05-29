@@ -226,10 +226,10 @@ void G_ShowString(uint8_t Line, uint8_t Column, char *string)
 	uint8_t i;
 	for (i = 0; string[i] != '\0'; i++)
 	{
-		if(i<16)
+		if((Column + i)<=16)
 		OLED_ShowChar(Line, Column + i, string[i]);
 			else
-				OLED_ShowChar((i+1)/16+1,(i+1)-16*(i/16), string[i]);
+				OLED_ShowChar((Column + i)/16+1,(Column + i)-16*(i/16), string[i]);
 	}
 }
 
