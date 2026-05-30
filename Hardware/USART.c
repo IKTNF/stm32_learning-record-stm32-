@@ -5,7 +5,6 @@ uint8_t Rxflag=0;
 uint8_t RxArry[8];
 uint8_t TxArry[4];
 uint8_t c;
-char CRxArry[4];
 void MyUSART_Init(void)
 {
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA,ENABLE);
@@ -120,7 +119,7 @@ void USART1_IRQHandler(void)
 }
 		
 		case '@':{
-		if((char)Rxdata=='@')
+		if((char)Rxdata=='@'&&Rxstatus==0)
 			{
 				Rxstatus=1;
 				for(int b=0;b<sizeof(RxArry)&&((char)RxArry[b]!='\0');b++)

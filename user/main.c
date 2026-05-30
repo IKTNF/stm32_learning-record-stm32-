@@ -6,7 +6,6 @@
 extern uint8_t RxArry[4];
 extern uint8_t TxArry[4];
 extern uint8_t c;
-extern char CRxArry[4];
 int main(void)
 {
 	OLED_Init();
@@ -22,11 +21,21 @@ int main(void)
 	OLED_ShowHexNum(2, 10,TxArry[3], 2);
 	while (1)
 	{
-		G_ShowString(4, 1,(char *)RxArry);
-		OLED_ShowChar(2, 13,c);
 		if (MyGetRxFlag() == 1)
 		{
-		G_ShowString(3, 1,(char *)RxArry);
+			if(c==0xFF)
+			{
+				G_ShowString(4, 1,"                ");
+				OLED_ShowHexNum(4, 1, RxArry[0], 2);
+				OLED_ShowHexNum(4, 4, RxArry[1], 2);
+				OLED_ShowHexNum(4, 7, RxArry[2], 2);
+				OLED_ShowHexNum(4, 10,RxArry[3], 2);
+			}
+			if(c=='@')
+			{
+				G_ShowString(4, 1,"                ");
+				G_ShowString(4, 1,(char *)RxArry);
+			}	
 		}
 
 	}
