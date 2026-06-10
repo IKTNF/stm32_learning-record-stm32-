@@ -56,6 +56,8 @@ void W25Q64_PageProgram(uint32_t Address,uint8_t *SendArry,uint32_t count)
 
 void W25Q64_SectorErase(uint32_t Address)
 {
+	W25Q64_WriteEnable();
+		
 	MySPI_Start();
 	MySPI_SwapByte(W25Q64_SECTOR_ERASE_4KB);
 	MySPI_SwapByte(Address >> 16);
