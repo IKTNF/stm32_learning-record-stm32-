@@ -9,11 +9,6 @@ void MySPI_Stop(void)
 	GPIO_WriteBit(GPIOA,GPIO_Pin_4,Bit_SET);
 }
 
-void MySPI_SCL(uint8_t value)
-{
-	GPIO_WriteBit(GPIOA,GPIO_Pin_5,(BitAction)value);
-}
-
 void MySPI_SS(uint8_t value)
 {
 	GPIO_WriteBit(GPIOA,GPIO_Pin_4,(BitAction)value);
@@ -22,10 +17,16 @@ void MySPI_SS(uint8_t value)
 void MySPI_Init(void)
 {
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA,ENABLE);
+	RCC_APB2PeriphClockCmd(RCC_APB2Periph_SPI1,ENABLE);
 	
 	GPIO_InitTypeDef GPIO_InitStruct;
 	GPIO_InitStruct.GPIO_Mode=GPIO_Mode_Out_PP;
-	GPIO_InitStruct.GPIO_Pin=GPIO_Pin_4|GPIO_Pin_5|GPIO_Pin_7;
+	GPIO_InitStruct.GPIO_Pin=GPIO_Pin_4;
+	GPIO_InitStruct.GPIO_Speed=GPIO_Speed_50MHz;
+	GPIO_Init(GPIOA,&GPIO_InitStruct);
+	
+	GPIO_InitStruct.GPIO_Mode=GPIO_Mode_AF_PP;
+	GPIO_InitStruct.GPIO_Pin=GPIO_Pin_5|GPIO_Pin_7;
 	GPIO_InitStruct.GPIO_Speed=GPIO_Speed_50MHz;
 	GPIO_Init(GPIOA,&GPIO_InitStruct);
 	
@@ -34,21 +35,28 @@ void MySPI_Init(void)
 	GPIO_InitStruct.GPIO_Speed=GPIO_Speed_50MHz;
 	GPIO_Init(GPIOA,&GPIO_InitStruct);
 	
+	SPI_InitTypeDef SPI_InitStruct;
+	SPI_InitStruct.SPI_BaudRatePrescaler=SPI_BaudRatePrescaler_128;
+	SPI_InitStruct.SPI_CPHA=SPI_CPHA_1Edge;
+	SPI_InitStruct.SPI_CPOL=SPI_CPOL_Low;
+	SPI_InitStruct.SPI_CRCPolynomial=7;
+	SPI_InitStruct.SPI_DataSize=SPI_DataSize_8b;
+	SPI_InitStruct.SPI_Direction=SPI_Direction_2Lines_FullDuplex;
+	SPI_InitStruct.SPI_FirstBit=SPI_FirstBit_MSB;
+	SPI_InitStruct.SPI_Mode=SPI_Mode_Master;
+	SPI_InitStruct.SPI_NSS=SPI_NSS_Soft;
+	
+	SPI_Init(SPI1, &SPI_InitStruct);
+	
+	SPI_Cmd(SPI1, ENABLE);
 	MySPI_SS(1);
-	MySPI_SCL(0);
 }
 
 uint8_t MySPI_SwapByte(uint8_t ByteSend)
 {
-	uint8_t ByteReceive=0x00;
+	while(SPI_I2S_GetFlagStatus(SPI1, SPI_I2S_FLAG_TXE)!=SET);
+	SPI_I2S_SendData(SPI1,ByteSend);
 	
-	for(int i=0;i<8;i++)
-	{
-		GPIO_WriteBit(GPIOA,GPIO_Pin_7,(BitAction)(ByteSend&(0x80>>i)));
-		MySPI_SCL(1);
-		if(GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_6))
-			ByteReceive|=0x80>>i;
-		MySPI_SCL(0);
-	}
-	return ByteReceive;
+	while(SPI_I2S_GetFlagStatus(SPI1, SPI_I2S_FLAG_RXNE)!=SET);
+	return SPI_I2S_ReceiveData(SPI1);
 }
